@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Cashflow Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; max-width: 900px; margin: 0 auto; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin: 12px 0; }
+    input, button, select { width: 100%; padding: 12px; font-size: 16px; margin: 8px 0; }
+    button { cursor: pointer; }
+    .row { display:flex; gap:10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 160px; }
+    .muted { color:#666; font-size: 13px; }
+    .pill { display:inline-block; padding: 6px 10px; border-radius: 999px; background:#f1f1f1; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <h2>📊 SME Cashflow Dashboard</h2>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnHome">⬅️ Back Home</button>
+      <button id="btnLogout">Logout</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <div class="muted">Auth</div>
+        <div id="authStatus" class="pill">Checking…</div>
+      </div>
+      <div>
+        <div class="muted">UID</div>
+        <div id="uidBox" class="pill">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Add Monthly Cashflow</h3>
+
+    <input id="monthKey" placeholder="Month (YYYY-MM) e.g. 2026-02" />
+    <input id="rev" type="number" placeholder="Revenue" />
+    <input id="exp" type="number" placeholder="Expenses" />
+
+    <button id="btnSave">Save Month</button>
+    <div id="saveMsg" class="muted"></div>
+  </div>
+
+  <div class="card">
+    <h3>Health Snapshot (Latest Month)</h3>
+    <div id="healthBox" class="muted">No data yet.</div>
+  </div>
+
+  <div class="card">
+    <h3>Eligibility Preview (from Latest Month)</h3>
+    <div class="row">
+      <input id="monthsActive" type="number" placeholder="Months active (e.g. 12)" />
+      <input id="wantAmount" type="number" placeholder="Amount you want (e.g. 5000)" />
+    </div>
+    <button id="btnPreview">Preview</button>
+    <div id="eligBox" class="muted"></div>
+  </div>
+
+  <div class="card">
+    <h3>Cashflow History</h3>
+    <button id="btnRefresh">Refresh</button>
+    <div id="history"></div>
+  </div>
+
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

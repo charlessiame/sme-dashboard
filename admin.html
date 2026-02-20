@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Loan Approvals</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Arial;
+        background: #f4f6fb;
+        color: #111;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 16px auto;
+        padding: 0 14px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e6e8ef;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        padding: 16px;
+        margin: 12px 0;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid #e6e8ef;
+        background: #f1f5f9;
+        font-size: 13px;
+        text-decoration: none;
+        color: #111;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .ok {
+        background: #16a34a;
+        color: #fff;
+      }
+      .bad {
+        background: #dc2626;
+        color: #fff;
+      }
+      .light {
+        background: #e5e7eb;
+        color: #111;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #e6e8ef;
+        font-size: 14px;
+        white-space: nowrap;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 style="margin: 0">Admin Panel</h2>
+            <div id="adminInfo" style="color: #6b7280">Checking access...</div>
+          </div>
+          <div class="row" style="justify-content: flex-end">
+            <a class="pill" href="index.html">Back to Dashboard</a>
+            <button id="logoutBtn" class="light">Logout</button>
+          </div>
+        </div>
+
+        <div id="msg" style="margin-top: 10px; color: #b91c1c"></div>
+
+        <div style="overflow: auto; margin-top: 12px">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>UID</th>
+                <th>Amount</th>
+                <th>Purpose</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script src="./admin.js"></script>
+  </body>
+</html>

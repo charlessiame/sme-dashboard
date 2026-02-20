@@ -1,0 +1,55 @@
+body {
+  font-family: Arial;
+  background: #f4f6fb;
+  padding: 20px;
+}
+
+.wrap {
+  max-width: 500px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+input,
+select,
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+
+.btn {
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+.light {
+  background: #eee;
+}
+.dark {
+  background: #111;
+  color: white;
+}
+.danger {
+  background: #c62828;
+  color: white;
+}
+.pill {
+  background: #eef;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+border-radius: 10px;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+display: block;
+font-weight: bold;
