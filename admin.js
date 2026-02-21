@@ -1,3 +1,23 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  collection,
+  query,
+  orderBy,
+  limit,
+  getDocs,
+  updateDoc,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBD4KGyhWcqi0q0w8NhmC81AncVqRg3erE",
   authDomain: "sme-dashboard-zambia.firebaseapp.com",
@@ -7,126 +27,117 @@ const firebaseConfig = {
   appId: "1:59746780866:web:9ad31029667548e7471d5b",
 };
 
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-const COL_ADMINS = "admins";
-const COL_LOAN_REQ = "loan_requests";
-const COL_LOANS = "loans";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => `ZMW ${Number(n || 0).toLocaleString()}`;
+const statusEl = $("status");
+const appsTable = $("appsTable");
+const logoutBtn = $("logoutBtn");
+const backBtn = $("backBtn");
+
+logoutBtn.onclick = async () => signOut(auth);
+backBtn.onclick = () => (window.location.href = "./index.html");
+
+const fmtZMW = (n) =>
+  "ZMW " +
+  Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 async function isAdmin(uid) {
-  const snap = await db.collection(COL_ADMINS).doc(uid).get();
-  return snap.exists;
+  const snap = await getDoc(doc(db, "admins", uid));
+  return snap.exists() && snap.data()?.enabled === true;
 }
 
-async function loadRequests() {
-  const snap = await db
-    .collection(COL_LOAN_REQ)
-    .orderBy("createdAt", "desc")
-    .limit(50)
-    .get();
-
-  const rows = [];
-  snap.forEach((doc) => rows.push({ id: doc.id, ...doc.data() }));
-
-  $("body").innerHTML = rows
-    .map((r) => {
-      const dt = r.createdAt?.toDate ? r.createdAt.toDate() : null;
-      const ds = dt ? dt.toLocaleString() : "—";
-      return `
-      <tr>
-        <td>${ds}</td>
-        <td>${r.uid || ""}</td>
-        <td>${fmt(r.amount)}</td>
-        <td>${r.purpose || ""}</td>
-        <td>${Number(r.score || 0)}/100</td>
-        <td>${r.status || "pending"}</td>
-        <td>
-          <button class="ok" data-approve="${r.id}">Approve</button>
-          <button class="bad" data-reject="${r.id}">Reject</button>
-        </td>
-      </tr>
-    `;
-    })
-    .join("");
-
-  [...document.querySelectorAll("button[data-approve]")].forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.getAttribute("data-approve");
-      const ref = db.collection(COL_LOAN_REQ).doc(id);
-      const snap = await ref.get();
-      if (!snap.exists) return;
-
-      const d = snap.data();
-
-      // Update request
-      await ref.set(
-        {
-          status: "approved",
-          approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
-
-      // Create loan record
-      await db.collection(COL_LOANS).add({
-        uid: d.uid,
-        requestId: id,
-        amount: d.amount,
-        purpose: d.purpose,
-        score: d.score,
-        status: "active",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      });
-
-      await loadRequests();
-    });
-  });
-
-  [...document.querySelectorAll("button[data-reject]")].forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.getAttribute("data-reject");
-      await db
-        .collection(COL_LOAN_REQ)
-        .doc(id)
-        .set(
-          {
-            status: "rejected",
-            rejectedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true }
-        );
-      await loadRequests();
-    });
-  });
+function escapeHtml(s) {
+  return String(s || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
-$("logoutBtn")?.addEventListener("click", async () => {
-  await auth.signOut();
-  location.href = "index.html";
-});
+async function loadApps() {
+  appsTable.innerHTML = "";
+  statusEl.textContent = "Loading applications…";
 
-auth.onAuthStateChanged(async (user) => {
-  try {
-    if (!user) {
-      location.href = "index.html";
-      return;
-    }
-    const ok = await isAdmin(user.uid);
-    if (!ok) {
-      $("adminInfo").textContent = "Access denied (not admin).";
-      $("msg").textContent =
-        "To make yourself admin: Firestore → collection 'admins' → doc ID = your UID → add field role='admin'.";
-      return;
-    }
-    $("adminInfo").textContent = `Admin: ${user.email || user.uid}`;
-    await loadRequests();
-  } catch (e) {
-    $("msg").textContent = e.message || "Admin error";
+  const q = query(
+    collection(db, "loanApplications"),
+    orderBy("createdAt", "desc"),
+    limit(200)
+  );
+  const snap = await getDocs(q);
+
+  if (snap.empty) {
+    statusEl.textContent = "No applications yet.";
+    return;
   }
+
+  snap.forEach((docSnap) => {
+    const a = docSnap.data();
+    const dt = a.createdAt?.toDate
+      ? a.createdAt.toDate().toLocaleDateString()
+      : "—";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${dt}</td>
+      <td>${escapeHtml(a.email || a.uid || "")}</td>
+      <td>${fmtZMW(a.amount)}</td>
+      <td>${escapeHtml(a.purpose || "")}</td>
+      <td><b>${escapeHtml((a.status || "pending").toUpperCase())}</b></td>
+      <td>
+        <button class="btn good" data-act="approve" data-id="${
+          docSnap.id
+        }">Approve</button>
+        <button class="btn bad" data-act="reject" data-id="${
+          docSnap.id
+        }">Reject</button>
+      </td>
+    `;
+    appsTable.appendChild(tr);
+  });
+
+  statusEl.textContent = "Admin Live ✅";
+}
+
+appsTable.onclick = async (e) => {
+  const btn = e.target?.closest("button");
+  if (!btn) return;
+
+  const act = btn.getAttribute("data-act");
+  const id = btn.getAttribute("data-id");
+  if (!act || !id) return;
+
+  btn.disabled = true;
+  statusEl.textContent = "Updating…";
+
+  try {
+    await updateDoc(doc(db, "loanApplications", id), {
+      status: act === "approve" ? "approved" : "rejected",
+      decidedAt: serverTimestamp(),
+      decidedBy: auth.currentUser?.uid || "",
+    });
+    await loadApps();
+  } catch (err) {
+    statusEl.textContent = err?.message || "Update failed";
+    btn.disabled = false;
+  }
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    statusEl.textContent = "Not logged in.";
+    appsTable.innerHTML = "";
+    return;
+  }
+
+  const ok = await isAdmin(user.uid);
+  if (!ok) {
+    statusEl.textContent = "Access denied (not admin).";
+    appsTable.innerHTML = "";
+    return;
+  }
+
+  await loadApps();
 });

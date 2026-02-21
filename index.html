@@ -3,46 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SME Dashboard</title>
+    <title>SME Cashflow + Health + Lending</title>
     <style>
       :root {
-        --bg: #f4f6fb;
-        --card: #fff;
-        --line: #e6e8ef;
-        --muted: #6b7280;
-        --dark: #0f172a;
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --good: #16a34a;
+        --bad: #ef4444;
+        --warn: #f59e0b;
+        --btn: #0f172a;
       }
       body {
         margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           Arial;
         background: var(--bg);
-        color: #111;
+        color: var(--text);
       }
       .wrap {
         max-width: 980px;
-        margin: 16px auto;
-        padding: 0 14px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .pill {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #3730a3;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .btn {
+        border: 0;
+        background: var(--btn);
+        color: white;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-weight: 700;
+      }
+      .btn.secondary {
+        background: #e5e7eb;
+        color: #111827;
+      }
+      .btn.danger {
+        background: #ef4444;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      @media (min-width: 820px) {
+        .grid.cols4 {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .grid.cols2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
       .card {
         background: var(--card);
-        border: 1px solid var(--line);
+        border: 1px solid var(--border);
         border-radius: 18px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-        padding: 16px;
-        margin: 12px 0;
+        padding: 14px;
       }
-      h1 {
-        margin: 0 0 6px;
-        font-size: 34px;
-        letter-spacing: -0.5px;
-      }
-      h2,
-      h3 {
-        margin: 0 0 8px;
-      }
-      .muted {
+      .label {
         color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .value {
+        font-size: 28px;
+        font-weight: 900;
+        margin-top: 6px;
       }
       .row {
         display: flex;
@@ -50,386 +95,243 @@
         flex-wrap: wrap;
         align-items: center;
       }
-      .col {
-        flex: 1;
-        min-width: 240px;
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
       input,
-      select {
+      select,
+      textarea {
         width: 100%;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        font-size: 16px;
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
         outline: none;
-        background: #fff;
-      }
-      button {
-        border: 0;
-        border-radius: 12px;
-        padding: 12px 14px;
-        font-weight: 800;
-        cursor: pointer;
         font-size: 16px;
-      }
-      .btn {
-        background: var(--dark);
-        color: #fff;
-      }
-      .btnLight {
-        background: #e5e7eb;
-        color: #111;
-      }
-      .btnOk {
-        background: #16a34a;
-        color: #fff;
-      }
-      .btnBad {
-        background: #dc2626;
-        color: #fff;
-      }
-      .pill {
-        display: inline-block;
-        padding: 6px 10px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: #f1f5f9;
-        font-size: 13px;
-      }
-      .hide {
-        display: none !important;
+        background: #fff;
       }
       table {
         width: 100%;
         border-collapse: collapse;
+        font-size: 14px;
       }
       th,
       td {
-        padding: 10px;
-        border-bottom: 1px solid var(--line);
-        font-size: 14px;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
         text-align: left;
-        white-space: nowrap;
+        vertical-align: top;
       }
-      .right {
-        text-align: right;
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
       }
-      .grid2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      @media (max-width: 720px) {
-        .grid2 {
-          grid-template-columns: 1fr;
-        }
-        h1 {
-          font-size: 28px;
-        }
-      }
-      .kpis {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-      .kpi {
-        flex: 1;
-        min-width: 180px;
-        background: #f8fafc;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 12px;
-      }
-      .big {
-        font-size: 22px;
-        font-weight: 900;
-        margin-top: 6px;
-      }
-      .small {
+      .badge {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 800;
         font-size: 13px;
       }
-      a {
-        color: inherit;
+      .badge.good {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge.bad {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge.warn {
+        background: #ffedd5;
+        color: #9a3412;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hidden {
+        display: none !important;
+      }
+      .linkbtn {
+        background: transparent;
+        border: 1px solid var(--border);
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-weight: 800;
       }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <div id="loading" class="pill">Loading...</div>
-
-      <!-- AUTH -->
-      <div id="authCard" class="card">
-        <h1>SME Dashboard</h1>
-        <p class="muted">
-          Login to track cashflow, business health, and credit eligibility.
-        </p>
-
+      <div class="topbar">
         <div class="row">
-          <div class="col">
-            <input
-              id="email"
-              type="email"
-              placeholder="Email"
-              autocomplete="email"
-            />
-          </div>
-          <div class="col">
-            <input
-              id="password"
-              type="password"
-              placeholder="Password"
-              autocomplete="current-password"
-            />
-          </div>
+          <div class="pill" id="appStatus">Connecting…</div>
+          <button class="linkbtn hidden" id="adminLink">Admin Panel</button>
         </div>
-        <div class="row" style="margin-top: 10px">
-          <div class="col">
-            <button id="loginBtn" class="btn">Login</button>
-          </div>
-          <div class="col">
-            <button id="signupBtn" class="btnLight">Sign Up</button>
-          </div>
+        <div class="row">
+          <button class="btn secondary hidden" id="logoutBtn">Logout</button>
         </div>
-        <div
-          id="authMsg"
-          class="small"
-          style="margin-top: 10px; color: #b91c1c"
-        ></div>
       </div>
 
-      <!-- DASH -->
-      <div id="dash" class="hide">
-        <div class="card">
-          <div class="row" style="justify-content: space-between">
-            <div>
-              <h2>Dashboard</h2>
-              <div class="muted" id="userInfo">Signed in</div>
-            </div>
-            <div class="row">
-              <a class="pill" href="admin.html" style="text-decoration: none"
-                >Admin Panel</a
-              >
-              <button id="logoutBtn" class="btnLight">Logout</button>
-            </div>
+      <!-- AUTH -->
+      <div class="card" id="authCard">
+        <h2 style="margin: 0 0 10px 0">Login / Create Account</h2>
+        <div class="grid cols2">
+          <div class="stack">
+            <div class="label">Email</div>
+            <input id="email" type="email" placeholder="you@email.com" />
           </div>
-
-          <div class="kpis" style="margin-top: 10px">
-            <div class="kpi">
-              <div class="muted small">This Month Income</div>
-              <div class="big" id="kpiIncome">ZMW 0</div>
-            </div>
-            <div class="kpi">
-              <div class="muted small">This Month Expenses</div>
-              <div class="big" id="kpiExpenses">ZMW 0</div>
-            </div>
-            <div class="kpi">
-              <div class="muted small">Net Cashflow</div>
-              <div class="big" id="kpiNet">ZMW 0</div>
-            </div>
-            <div class="kpi">
-              <div class="muted small">Loan Score</div>
-              <div class="big" id="kpiLoanScore">0/100</div>
-              <div class="pill" id="kpiEligibility">Not eligible</div>
-            </div>
+          <div class="stack">
+            <div class="label">Password</div>
+            <input id="password" type="password" placeholder="••••••••" />
           </div>
+        </div>
+        <div class="row" style="margin-top: 12px">
+          <button class="btn" id="loginBtn">Login</button>
+          <button class="btn secondary" id="signupBtn">Sign Up</button>
+          <span class="small" id="authMsg"></span>
+        </div>
+      </div>
 
-          <div id="dashMsg" class="small muted" style="margin-top: 10px"></div>
+      <!-- DASHBOARD -->
+      <div class="hidden" id="dashboard">
+        <div class="grid cols4" style="margin-bottom: 12px">
+          <div class="card">
+            <div class="label">This Month Income</div>
+            <div class="value" id="monthIncome">ZMW 0</div>
+          </div>
+          <div class="card">
+            <div class="label">This Month Expenses</div>
+            <div class="value" id="monthExpenses">ZMW 0</div>
+          </div>
+          <div class="card">
+            <div class="label">Net Cashflow</div>
+            <div class="value" id="netCashflow">ZMW 0</div>
+          </div>
+          <div class="card">
+            <div class="label">Loan Score</div>
+            <div class="value"><span id="loanScore">0</span>/100</div>
+            <div style="margin-top: 10px">
+              <span class="badge bad" id="eligibilityBadge">Not eligible</span>
+            </div>
+            <div
+              class="small"
+              id="eligibilityReason"
+              style="margin-top: 8px"
+            ></div>
+          </div>
         </div>
 
-        <!-- CASHFLOW -->
-        <div class="card">
-          <div class="row" style="justify-content: space-between">
-            <h3>Cashflow Tracker</h3>
-            <span class="pill" id="txCount">0 entries</span>
+        <div class="grid cols2" style="margin-bottom: 12px">
+          <div class="card">
+            <h3 style="margin: 0 0 10px 0">Business Health</h3>
+            <div class="row" style="justify-content: space-between">
+              <div>
+                <div class="label">Health Score</div>
+                <div class="value"><span id="healthScore">0</span>/100</div>
+                <div class="small" id="healthNotes"></div>
+              </div>
+              <div>
+                <div class="label">Data Coverage</div>
+                <div class="value"><span id="monthsCovered">0</span> mo</div>
+                <div class="small">
+                  <span id="entriesCount">0</span> total entries
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="grid2">
-            <div>
-              <div class="muted small">Type</div>
-              <select id="txType">
+          <div class="card">
+            <h3 style="margin: 0 0 10px 0">Loan Application</h3>
+            <div class="small">
+              Apply when eligible. Admin can approve/reject.
+            </div>
+            <div class="stack" style="margin-top: 10px">
+              <div>
+                <div class="label">Requested Amount (ZMW)</div>
+                <input id="loanAmount" type="number" placeholder="e.g. 5000" />
+              </div>
+              <div>
+                <div class="label">Purpose</div>
+                <input
+                  id="loanPurpose"
+                  type="text"
+                  placeholder="e.g. Stock / Rent / Equipment"
+                />
+              </div>
+            </div>
+            <div class="row" style="margin-top: 12px">
+              <button class="btn" id="applyLoanBtn" disabled>
+                Apply for Loan
+              </button>
+              <span class="small" id="loanApplyMsg"></span>
+            </div>
+            <div style="margin-top: 12px">
+              <div class="label">Latest Application</div>
+              <div class="small" id="latestLoanStatus">None yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 12px">
+          <div class="row" style="justify-content: space-between">
+            <h2 style="margin: 0">Cashflow Tracker</h2>
+            <span class="pill"><span id="entriesPill">0</span> entries</span>
+          </div>
+
+          <div class="grid cols2" style="margin-top: 12px">
+            <div class="stack">
+              <div class="label">Type</div>
+              <select id="entryType">
                 <option value="income">Income</option>
                 <option value="expense">Expense</option>
               </select>
             </div>
-            <div>
-              <div class="muted small">Amount (ZMW)</div>
-              <input
-                id="txAmount"
-                type="number"
-                inputmode="decimal"
-                placeholder="e.g. 500"
-              />
+            <div class="stack">
+              <div class="label">Amount (ZMW)</div>
+              <input id="entryAmount" type="number" placeholder="e.g. 500" />
             </div>
-            <div>
-              <div class="muted small">Category</div>
+            <div class="stack">
+              <div class="label">Category</div>
               <input
-                id="txCategory"
+                id="entryCategory"
                 type="text"
                 placeholder="e.g. Sales / Rent / Stock"
               />
             </div>
-            <div>
-              <div class="muted small">Note</div>
-              <input id="txNote" type="text" placeholder="optional" />
+            <div class="stack">
+              <div class="label">Note</div>
+              <input id="entryNote" type="text" placeholder="optional" />
             </div>
           </div>
 
-          <div class="row" style="margin-top: 10px">
-            <button id="addTxBtn" class="btn">Add Entry</button>
-            <button id="refreshBtn" class="btnLight">Refresh</button>
+          <div class="row" style="margin-top: 12px">
+            <button class="btn" id="addEntryBtn">Add Entry</button>
+            <button class="btn secondary" id="refreshBtn">Refresh</button>
+            <span class="small" id="entryMsg"></span>
           </div>
-          <div
-            id="txMsg"
-            class="small"
-            style="margin-top: 8px; color: #b91c1c"
-          ></div>
 
-          <div style="overflow: auto; margin-top: 12px">
+          <div style="margin-top: 14px; overflow: auto">
             <table>
               <thead>
                 <tr>
                   <th>Date</th>
                   <th>Type</th>
                   <th>Category</th>
-                  <th>Note</th>
-                  <th class="right">Amount</th>
-                  <th class="right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="txBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- BUSINESS HEALTH -->
-        <div class="card">
-          <div class="row" style="justify-content: space-between">
-            <h3>Business Health (Add-on)</h3>
-            <span class="pill" id="healthPill">Score: 0/100</span>
-          </div>
-          <div class="muted small">
-            Daily checks that improve lending eligibility.
-          </div>
-
-          <div class="grid2" style="margin-top: 10px">
-            <div>
-              <div class="muted small">Stock Level</div>
-              <select id="bhStock">
-                <option value="good">Good</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-            </div>
-            <div>
-              <div class="muted small">Customer Activity</div>
-              <select id="bhCustomers">
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-            </div>
-            <div>
-              <div class="muted small">Debt Pressure</div>
-              <select id="bhDebt">
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </div>
-            <div>
-              <div class="muted small">Notes</div>
-              <input id="bhNote" type="text" placeholder="optional" />
-            </div>
-          </div>
-
-          <div class="row" style="margin-top: 10px">
-            <button id="saveBhBtn" class="btn">Save Today</button>
-          </div>
-          <div
-            id="bhMsg"
-            class="small"
-            style="margin-top: 8px; color: #b91c1c"
-          ></div>
-
-          <div style="overflow: auto; margin-top: 12px">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Stock</th>
-                  <th>Customers</th>
-                  <th>Debt</th>
-                  <th>Note</th>
-                  <th class="right">Score</th>
-                </tr>
-              </thead>
-              <tbody id="bhBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- LENDING -->
-        <div class="card">
-          <div class="row" style="justify-content: space-between">
-            <h3>SME Lending</h3>
-            <span class="pill" id="loanStatus">No application</span>
-          </div>
-          <div class="muted small">
-            Eligibility uses your cashflow + health score.
-          </div>
-
-          <div class="grid2" style="margin-top: 10px">
-            <div>
-              <div class="muted small">Loan Amount (ZMW)</div>
-              <input
-                id="loanAmount"
-                type="number"
-                inputmode="decimal"
-                placeholder="e.g. 3000"
-              />
-            </div>
-            <div>
-              <div class="muted small">Purpose</div>
-              <input
-                id="loanPurpose"
-                type="text"
-                placeholder="e.g. Stock purchase"
-              />
-            </div>
-          </div>
-
-          <div class="row" style="margin-top: 10px">
-            <button id="applyLoanBtn" class="btnOk">Apply for Loan</button>
-          </div>
-          <div
-            id="loanMsg"
-            class="small"
-            style="margin-top: 8px; color: #b91c1c"
-          ></div>
-
-          <div style="overflow: auto; margin-top: 12px">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
                   <th>Amount</th>
-                  <th>Purpose</th>
-                  <th>Score</th>
-                  <th>Status</th>
+                  <th>Note</th>
                 </tr>
               </thead>
-              <tbody id="loanBody"></tbody>
+              <tbody id="entriesTable"></tbody>
             </table>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Netlify-safe Firebase (compat) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
-    <script src="./script.js"></script>
+    <script type="module" src="./script.js"></script>
   </body>
 </html>
